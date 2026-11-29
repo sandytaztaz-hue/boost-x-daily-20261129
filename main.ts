@@ -24,9 +24,18 @@ const posts = (parsed as { posts: unknown[] }).posts;
 if (posts.length === 0 || posts.length > 4) {
   throw new Error("POSTS.json must name between 1 and 4 posts");
 }
+const handles = new Set<string>();
 for (const post of posts) {
-  if (typeof post !== "string" || !post.startsWith("https://x.com/")) {
+  if (typeof post !== "string") {
     throw new Error("every post in POSTS.json must be an x.com URL");
   }
+  const match = /^https:\/\/x\.com\/([^/]+)\/status\/([0-9]+)$/.exec(post);
+  if (match === null) {
+    throw new Error("every post in POSTS.json must be an x.com status URL");
+  }
+  handles.add(match[1]);
+}
+if (handles.size !== 1) {
+  throw new Error("all posts in POSTS.json must come from one X account");
 }
 copyFileSync(source, join(outDir, "POSTS.json"));
